@@ -1,6 +1,38 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0c0c0e;
+  --color-charcoal: #161619;
+  --color-smoke: #1e1e22;
+  --color-bone: #e8e5df;
+  --color-ash: #8f8c86;
+  --color-faint: #575551;
+
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --animate-slide-left: slide-left 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-right: slide-right 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-breathe: breathe 9s ease-in-out infinite;
+
+  @keyframes slide-left {
+    0% { opacity: 0; transform: translateX(-72px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slide-right {
+    0% { opacity: 0; transform: translateX(72px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes rise {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.06); }
+  }
+}
 
 html,
 body,
@@ -43,29 +75,16 @@ body {
     inset 0 0 220px 60px rgba(0, 0, 0, 0.35);
 }
 
-::selection {
-  background: rgba(232, 229, 223, 0.2);
-  color: #fffdf8;
-}
-
-button:focus-visible {
-  outline: 2px solid #e8e5df;
-  outline-offset: 4px;
-}
-
+/* entrance for the mirror */
 @keyframes mirror-arrive {
-  from { opacity: 0.72; transform: translateY(18px) scale(0.985); filter: brightness(0.72); }
-  to { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+  0% { opacity: 0; transform: scale(0.92) translateY(20px); filter: blur(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
 }
 
 .mirror-arrival {
   animation: mirror-arrive 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
+::selection {
+  background: rgba(232, 229, 223, 0.2);
 }
