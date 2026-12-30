@@ -182,10 +182,14 @@ export default function CameraRecorder({ userId, direction, onNext, onRecordingC
     setErrorMsg('');
     try {
       const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
+      const mime = ext === 'mp4' ? 'video/mp4' : 'video/webm';
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
 
-      const { error: uploadError } = await supabase.storage.from('recordings').upload(path, blob, {
-        contentType: blob.type || 'video/webm',
+      // kirim raw bytes + mime bersih (tanpa parameter codecs): lebih robust lintas browser
+      // dan cocok dengan allowed_mime_types bucket (video/webm | video/mp4)
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const { error: uploadError } = await supabase.storage.from('recordings').upload(path, bytes, {
+        contentType: mime,
         upsert: false,
       });
       if (uploadError) throw new Error(uploadError.message);
