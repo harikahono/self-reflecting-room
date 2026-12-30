@@ -63,8 +63,8 @@ const SLIDES: Slide[] = [
   {
     kind: 'text',
     label: 'Pesan',
-    title: 'Ada satu orang yang paling perlu mendengar sesuatu darimu. Dirimu sendiri.',
-    body: "Setelah semua yang telah kamu lalui di tahun ini, jika kamu bisa menyampaikan satu pesan kepada dirimu di tahun 2027, apa yang ingin kamu katakan? Sebuah harapan? Sebuah janji? Sebuah pengingat? Atau sekadar ucapan terima kasih karena sudah bertahan?\n\nImagine meeting yourself in 2027. What would you tell yourself?",
+    title: 'Ada satu orang yang paling perlu mendengar sesuatu darimu.',
+    body: "Setelah semua yang telah kamu lalui di tahun ini, kalau kamu bisa menyampaikan satu pesan buat orang itu di tahun 2027, apa yang ingin kamu katakan?\n\nSebuah harapan? Sebuah janji? Sebuah pengingat? Atau sekadar ucapan terima kasih karena sudah bertahan?\n\nKamu bakal ketemu orang itu sebentar lagi.\n\nImagine meeting them in 2027. What would you tell them?",
     nav: 'both',
   },
   {
