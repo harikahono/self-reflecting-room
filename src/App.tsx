@@ -1,69 +1,82 @@
 import { useCallback, useEffect, useState } from 'react';
 import Mirror from '@/components/Mirror';
 import AudioToggle from '@/components/AudioToggle';
+import PaperRelease from '@/components/PaperRelease';
+import BoxClose from '@/components/BoxClose';
 import { useAmbientAudio } from '@/hooks/useAmbientAudio';
 
 type Direction = 'forward' | 'back';
 
-// berapa lama satu slide narasi diem sebelum lanjut sendiri
+// berapa lama satu slide narasi diam sebelum lanjut sendiri
 const AUTO_ADVANCE_MS = 8000;
 
 type Slide =
-  | { kind: 'text'; label: string; title: string; body: string; nav: 'next' | 'both' | 'enter' }
-  | { kind: 'mirror' };
+  | {
+      kind: 'text';
+      label: string;
+      title: string;
+      body?: string;
+      nav: 'next' | 'both' | 'final';
+      anim?: 'paper' | 'box';
+    }
+  | { kind: 'camera' };
 
 const SLIDES: Slide[] = [
   {
     kind: 'text',
-    label: 'Tinjauan Tahun 2026',
-    title: 'Satu tahun ini.',
-    body: 'Banyak yang terjadi. Ada yang nyata kejadian, ada yang cuma riuh di kepala. Ada hari yang berat banget, ada yang kurus lewatnya. Tapi di sisa-sisa semuanya, ada bagian yang tetap bertahan.',
+    label: 'creative 2025 2026',
+    title: "it's a Long Story at 2026",
     nav: 'next',
   },
   {
     kind: 'text',
-    label: 'Yang Pergi',
-    title: 'Ada yang nggak balik lagi.',
-    body: 'Orang, kebiasaan, atau versi lu yang dulu. Tahun ini ada yang pamit pelan-pelan, tanpa suara. Yang tersisa bukan cuma kehilangan, tapi ruang kosong yang sekarang lu isi sendiri.',
+    label: 'Tinjauan 2026',
+    title: 'Tahun ini, banyak hal telah terjadi.',
+    body: "Ada tawa yang ingin terus kita ingat. Ada pertemuan yang mengubah hidup kita. Ada kehilangan, kekecewaan, dan mungkin luka yang datang dari seseorang maupun keadaan.\n\nBeberapa hal membuat kita tumbuh. Beberapa lainnya mungkin masih terasa menyakitkan hingga hari ini.\n\nTerlepas dari bagaimana tahun ini memperlakukanmu, kamu sudah sampai sejauh ini.\n\nWhat a year it has been. And that means something.",
     nav: 'both',
   },
   {
     kind: 'text',
-    label: 'Januari',
-    title: 'Sebagian target cuma jadi judul.',
-    body: "Daftar yang lu tulis awal tahun, ada yang coretnya berubah jadi tanda tanya. Nggak apa-apa. Yang tumbuh tahun ini bukan cuma yang lu capai, tapi cara lu nerima yang nggak jadi.",
+    label: 'Kertas',
+    title: 'Di hadapanmu, ada selembar kertas.',
+    body: "Tuliskan sesuatu yang selama ini masih membebani pikiranmu. Mungkin tentang seseorang, sebuah kejadian, penyesalan, kehilangan, atau sesuatu yang belum sempat kamu ungkapkan.\n\nKamu tidak perlu menuliskan semuanya dengan sempurna. Tidak perlu menyebut nama. Tidak perlu menjelaskan kepada siapa pun.\n\nTuliskan saja apa yang ingin kamu keluarkan.\n\nIt's time to let something go. This is your space. Your story. Your feelings. And your things is safe now.",
+    nav: 'both',
+    anim: 'paper',
+  },
+  {
+    kind: 'text',
+    label: 'Pengingat',
+    title: 'Kita tidak pernah benar-benar tahu apa yang akan terjadi esok hari.',
+    body: "Akan ada hari-hari yang menyenangkan, tetapi mungkin akan ada juga hari yang kembali menguji kita.\n\nDan itu tidak apa-apa.\n\nJangan biarkan hal buruk mengambil seluruh ruang di ingatanmu. Ingatlah juga orang-orang yang pernah membuatmu tersenyum, pencapaian kecil yang pernah kamu raih, dan momen ketika kamu berhasil melewati sesuatu yang terasa mustahil.\n\nKamu boleh mengingat luka tanpa harus hidup di dalamnya.\n\nDear you, 2027 is waiting. May you find more reasons to smile, and the courage to face whatever comes next.",
     nav: 'both',
   },
   {
     kind: 'text',
-    label: 'Capek',
-    title: 'Capek yang nggak keliatan.',
-    body: "Yang gak pernah lu ceritain, yang selalu ditutup pakai 'nggak apa-apa'. Lu kuat tahun ini. Tapi kadang kuat itu cuma cara lain buat pandai nyembunyiin capek.",
+    label: 'Pesan',
+    title: 'Ada satu orang yang paling perlu mendengar sesuatu darimu. Dirimu sendiri.',
+    body: "Setelah semua yang telah kamu lalui di tahun ini, jika kamu bisa menyampaikan satu pesan kepada dirimu di tahun 2027, apa yang ingin kamu katakan? Sebuah harapan? Sebuah janji? Sebuah pengingat? Atau sekadar ucapan terima kasih karena sudah bertahan?\n\nImagine meeting yourself in 2027. What would you tell yourself?",
     nav: 'both',
   },
   {
     kind: 'text',
-    label: 'Yang Bertahan',
-    title: 'Hal kecil yang nyalain lu.',
-    body: 'Bukan yang besar. Tapi kopi yang kepahitan, lagu lama, doa sebaris sebelum tidur. Justru yang kecil-kecil itu yang pelan-pelan narik lu sampai ke sini.',
+    label: 'Giliranmu',
+    title: "Now, it's your turn.",
+    body: "Lihatlah kamera di hadapanmu. Rekam pesan singkat untuk dirimu sendiri di tahun 2027.\n\nCeritakan apa yang ingin kamu capai, apa yang ingin kamu ubah, atau bagaimana kamu ingin menjalani tahun depan. Tidak perlu menjadi sempurna. Tidak perlu terdengar hebat.\n\nJust be honest with yourself. Let this be a reminder of who you were, and who you wanted to become.",
     nav: 'both',
   },
+  { kind: 'camera' },
   {
     kind: 'text',
-    label: 'Diri yang Lalu',
-    title: 'Lu udah nggak lagi orang itu.',
-    body: 'Ada yang lu rawat, ada yang lu kubur. Tahun ini lu diam-diam berubah, dan nggak semua orang nyadar sejauh apa lu ninggalin diri lu yang dulu.',
-    nav: 'both',
+    label: 'Kotak',
+    title: 'Masukkan kertas yang telah kamu tulis ke dalam kotak ini.',
+    body: "Tutup, dan biarkan beberapa hal tetap menjadi bagian dari masa lalu.\n\nKita tidak tahu apa yang menanti di depan, tetapi semoga 2027 membawa lebih banyak hal baik untuk kita.\n\nSampai jumpa di akhir 2027. Semoga saat itu, kita bertemu dengan lebih banyak cerita menyenangkan untuk dibagikan.\n\nThank you for being here. Take care, and see you in the next chapter.",
+    nav: 'final',
+    anim: 'box',
   },
-  {
-    kind: 'text',
-    label: 'Sebelum Cermin',
-    title: 'Di akhir tahun ini…',
-    body: 'Sebelum nutup halaman, ada satu orang yang belum sempat lu dengerin beneran.',
-    nav: 'enter',
-  },
-  { kind: 'mirror' },
 ];
+
+// kamera: slide interactif, auto-play berhenti di sini
+const CAMERA_INDEX = SLIDES.findIndex((s) => s.kind === 'camera');
 
 function contentClass(direction: Direction) {
   return direction === 'forward' ? 'animate-slide-right' : 'animate-slide-left';
@@ -79,85 +92,99 @@ function TextSlide({
   direction,
   onBack,
   onForward,
-  onEnterMirror,
+  onRestart,
 }: {
   slide: Extract<Slide, { kind: 'text' }>;
   direction: Direction;
   onBack?: () => void;
   onForward?: () => void;
-  onEnterMirror?: () => void;
+  onRestart?: () => void;
 }) {
   const hero = slide.nav === 'next';
 
   return (
-    <div className={`flex h-full flex-col items-center justify-center px-6 text-center ${contentClass(direction)}`}>
-      <p
-        className="animate-rise font-sans text-xs uppercase tracking-[0.35em] text-faint"
-        style={{ animationDelay: '120ms' }}
-      >
-        {slide.label}
-      </p>
-      <h1
-        className={`animate-rise mt-8 font-serif font-light text-bone ${
-          hero
-            ? 'text-5xl sm:text-6xl md:text-7xl'
-            : 'text-3xl italic leading-snug sm:text-4xl md:text-5xl'
-        }`}
-        style={{ animationDelay: '300ms' }}
-      >
-        {slide.title}
-      </h1>
-      <p
-        className="animate-rise mt-8 max-w-xl font-sans text-base font-light leading-relaxed text-ash sm:text-lg"
-        style={{ animationDelay: '500ms' }}
-      >
-        {slide.body}
-      </p>
-      <div className="animate-rise mt-14 flex flex-wrap items-center justify-center gap-4" style={{ animationDelay: '700ms' }}>
-        {onBack && (
-          <button onClick={onBack} className={NAV_BUTTON}>
-            Kembali
-          </button>
-        )}
-        {slide.nav === 'next' && onForward && (
-          <button
-            onClick={onForward}
-            className="group rounded-full border border-bone/25 px-10 py-3 font-sans text-sm tracking-wide text-bone transition-all duration-300 hover:border-bone/60 hover:bg-bone/5 hover:tracking-[0.2em]"
+    <div
+      className={`relative flex h-full flex-col items-center overflow-y-auto px-6 py-12 text-center ${contentClass(direction)}`}
+    >
+      {slide.anim === 'paper' && <PaperRelease />}
+      {slide.anim === 'box' && <BoxClose />}
+
+      <div className="relative z-10 my-auto flex flex-col items-center">
+        <p
+          className="animate-rise font-sans text-xs uppercase tracking-[0.35em] text-faint"
+          style={{ animationDelay: '120ms' }}
+        >
+          {slide.label}
+        </p>
+        <h1
+          className={`animate-rise mt-5 font-serif font-light text-bone sm:mt-8 ${
+            hero
+              ? 'text-5xl sm:text-6xl md:text-7xl'
+              : 'text-2xl italic leading-snug sm:text-3xl md:text-4xl'
+          }`}
+          style={{ animationDelay: '300ms' }}
+        >
+          {slide.title}
+        </h1>
+        {slide.body && (
+          <p
+            className="animate-rise mt-5 max-w-xl whitespace-pre-line font-sans text-sm font-light leading-relaxed text-ash sm:mt-7 sm:text-base"
+            style={{ animationDelay: '500ms' }}
           >
-            Lanjut
-          </button>
+            {slide.body}
+          </p>
         )}
-        {slide.nav === 'both' && onForward && (
-          <button onClick={onForward} className={NAV_BUTTON_PRIMARY}>
-            Lanjut
-          </button>
-        )}
-        {slide.nav === 'enter' && onEnterMirror && (
-          <button onClick={onEnterMirror} className={NAV_BUTTON_PRIMARY}>
-            Masuk ke Cermin
-          </button>
-        )}
+        <div
+          className="animate-rise mt-8 flex flex-wrap items-center justify-center gap-4 sm:mt-12"
+          style={{ animationDelay: '700ms' }}
+        >
+          {onBack && (
+            <button onClick={onBack} className={NAV_BUTTON}>
+              Kembali
+            </button>
+          )}
+          {slide.nav === 'next' && onForward && (
+            <button
+              onClick={onForward}
+              className="group rounded-full border border-bone/25 px-10 py-3 font-sans text-sm tracking-wide text-bone transition-all duration-300 hover:border-bone/60 hover:bg-bone/5 hover:tracking-[0.2em]"
+            >
+              Lanjut
+            </button>
+          )}
+          {slide.nav === 'both' && onForward && (
+            <button onClick={onForward} className={NAV_BUTTON_PRIMARY}>
+              Lanjut
+            </button>
+          )}
+          {slide.nav === 'final' && onRestart && (
+            <button onClick={onRestart} className={NAV_BUTTON_PRIMARY}>
+              Mulai dari Awal
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-function MirrorSlide({ direction, onBack, onRestart }: { direction: Direction; onBack: () => void; onRestart: () => void }) {
+function CameraSlide({ direction, onBack, onNext }: { direction: Direction; onBack: () => void; onNext: () => void }) {
   return (
-    <div className={`relative flex h-full flex-col items-center justify-center gap-3 px-5 pb-5 pt-14 sm:gap-4 sm:px-8 sm:pb-7 sm:pt-16 ${contentClass(direction)}`}>
+    <div
+      className={`relative flex h-full flex-col items-center justify-center gap-3 px-5 pb-5 pt-14 sm:gap-4 sm:px-8 sm:pb-7 sm:pt-16 ${contentClass(direction)}`}
+    >
       <div className="pointer-events-none absolute left-1/2 top-[18%] h-[48vh] w-[48vh] -translate-x-1/2 rounded-full bg-[#ad9166]/[0.035] blur-[90px]" />
       <div className="relative z-[1] w-full max-w-3xl shrink-0 text-center">
         <h2
           className="animate-rise font-serif text-xl font-light italic leading-snug text-bone sm:text-2xl"
           style={{ animationDelay: '150ms' }}
         >
-          Apa yang mau diomongin sama orang ini?
+          Kamera
         </h2>
         <p
           className="animate-rise mt-2 font-sans text-xs font-light leading-relaxed text-ash sm:text-sm"
           style={{ animationDelay: '350ms' }}
         >
-          Ngobrol sebentar sama diri sendiri&mdash;nggak perlu direkam, nggak perlu rapi.
+          Lihatlah kamera di hadapanmu.
         </p>
       </div>
 
@@ -168,7 +195,10 @@ function MirrorSlide({ direction, onBack, onRestart }: { direction: Direction; o
         <Mirror />
       </div>
 
-      <div className="relative z-[1] animate-rise flex shrink-0 items-center justify-center gap-4" style={{ animationDelay: '700ms' }}>
+      <div
+        className="relative z-[1] animate-rise flex shrink-0 items-center justify-center gap-4"
+        style={{ animationDelay: '700ms' }}
+      >
         <button
           onClick={onBack}
           className="rounded-full border border-bone/20 px-6 py-2.5 font-sans text-[11px] tracking-[0.15em] text-ash transition-all duration-300 hover:border-bone/50 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
@@ -176,10 +206,10 @@ function MirrorSlide({ direction, onBack, onRestart }: { direction: Direction; o
           Kembali
         </button>
         <button
-          onClick={onRestart}
+          onClick={onNext}
           className="rounded-full bg-bone px-6 py-2.5 font-sans text-[11px] font-medium tracking-[0.15em] text-obsidian transition-all duration-300 hover:bg-white hover:shadow-[0_0_30px_-8px_rgba(232,229,223,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
         >
-          Mulai dari Awal
+          Lanjut
         </button>
       </div>
     </div>
@@ -187,7 +217,7 @@ function MirrorSlide({ direction, onBack, onRestart }: { direction: Direction; o
 }
 
 export default function App() {
-  // deep-link: /#7 jumps straight to a slide (e.g. the mirror) for the event
+  // deep-link: /#6 -> slide kamera, /#7 -> slide penutup
   const [index, setIndex] = useState(() => {
     const n = Number.parseInt(window.location.hash.slice(1), 10);
     return Number.isFinite(n) && n >= 0 && n < SLIDES.length ? n : 0;
@@ -201,9 +231,9 @@ export default function App() {
     setIndex(next);
   }, []);
 
-  // auto-play: maju sendiri tiap narasi, berenti di cermin (slide terakhir)
+  // auto-play: maju sendiri tiap narasi, berenti di slide kamera
   useEffect(() => {
-    if (index >= SLIDES.length - 1) return;
+    if (index >= CAMERA_INDEX) return;
     const t = setTimeout(() => go(index + 1, 'forward'), AUTO_ADVANCE_MS);
     return () => clearTimeout(t);
   }, [index, go]);
@@ -252,14 +282,18 @@ export default function App() {
             direction={direction}
             onBack={index > 0 ? () => go(index - 1, 'back') : undefined}
             onForward={index < SLIDES.length - 1 ? () => go(index + 1, 'forward') : undefined}
-            onEnterMirror={() => go(SLIDES.length - 1, 'forward')}
+            onRestart={() => go(0, 'back')}
           />
         ) : (
-          <MirrorSlide direction={direction} onBack={() => go(index - 1, 'back')} onRestart={() => go(0, 'back')} />
+          <CameraSlide
+            direction={direction}
+            onBack={() => go(index - 1, 'back')}
+            onNext={() => go(index + 1, 'forward')}
+          />
         )}
       </main>
 
-      {index !== SLIDES.length - 1 && (
+      {index < CAMERA_INDEX && (
         <p className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 font-sans text-[11px] tracking-[0.25em] text-faint/70 uppercase">
           Slide bergerak sendiri &mdash; gunakan panah untuk berpindah
         </p>

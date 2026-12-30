@@ -85,6 +85,102 @@ body {
   animation: mirror-arrive 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* slide animations: paper (kertas) + box (kotak) */
+.paper-sheet {
+  animation: paper-sheet 12s ease-in-out infinite both;
+}
+.paper-ink {
+  animation: 12s ease-in-out infinite both;
+}
+.paper-dust {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9px;
+  background: #e8e5df;
+  opacity: 0;
+  animation: paper-dust 12s ease-in-out infinite;
+}
+@keyframes paper-sheet {
+  0% { opacity: 0; transform: translateY(6%); }
+  14%, 72% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: translateY(-22%) rotate(-4deg); }
+}
+@keyframes paper-ink-1 {
+  0%, 14% { stroke-dashoffset: 1.05; }
+  24%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes paper-ink-2 {
+  0%, 24% { stroke-dashoffset: 1.05; }
+  34%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes paper-ink-3 {
+  0%, 34% { stroke-dashoffset: 1.05; }
+  44%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes paper-ink-4 {
+  0%, 44% { stroke-dashoffset: 1.05; }
+  54%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes paper-ink-5 {
+  0%, 54% { stroke-dashoffset: 1.05; }
+  62%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes paper-dust {
+  0%, 100% { opacity: 0; transform: none; }
+  40% { opacity: 0.25; }
+  80% { opacity: 0; transform: translateY(-8vmin); }
+}
+
+.box-scene {
+  animation: box-scene 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.box-paper {
+  opacity: 0;
+  animation: box-paper 4s ease-in-out 0.8s both;
+}
+.box-lid {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  animation: box-lid 2s cubic-bezier(0.22, 1, 0.36, 1) 4.6s both;
+}
+.box-glow {
+  opacity: 0.35;
+  animation: box-glow 3.5s ease-in-out 6s both;
+}
+@keyframes box-scene {
+  from { opacity: 0; transform: translateY(3%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes box-paper {
+  0% { opacity: 0; transform: translate(0, -20px); }
+  15% { opacity: 1; }
+  40% { transform: translate(-14px, 50px) rotate(-7deg); }
+  70% { transform: translate(8px, 110px) rotate(5deg); }
+  99% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 188px); }
+}
+@keyframes box-lid {
+  from { transform: scaleY(-2.6); }
+  to { transform: scaleY(1); }
+}
+@keyframes box-glow {
+  0% { opacity: 0; }
+  45% { opacity: 0.8; }
+  100% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-sheet,
+  .paper-ink,
+  .paper-dust,
+  .box-scene,
+  .box-paper,
+  .box-lid,
+  .box-glow {
+    animation: none !important;
+  }
+}
+
 ::selection {
   background: rgba(232, 229, 223, 0.2);
 }
