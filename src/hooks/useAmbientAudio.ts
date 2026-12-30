@@ -36,12 +36,15 @@ export function useAmbientAudio() {
   const [status, setStatus] = useState<AudioStatus>('loading');
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const mutedRef = useRef(false);
 
   const tryPlay = useCallback(() => {
     const player = playerRef.current;
     if (!player) return;
     try {
       player.setVolume(VOLUME);
+      // kalau lagi di-mute (mis. lagi merekam), jangan sampai player yang belum ready muter dengan suara
+      if (mutedRef.current) player.mute();
       player.playVideo();
     } catch {
       // playback attempt can throw while the iframe is still initializing
@@ -110,6 +113,7 @@ export function useAmbientAudio() {
   }, [status, playing, tryPlay]);
 
   const setMutedState = useCallback((next: boolean) => {
+    mutedRef.current = next;
     setMuted(next);
     const player = playerRef.current;
     if (!player) return;
