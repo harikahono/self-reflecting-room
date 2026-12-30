@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REFLECTING ROOM — Design System v1.0</title>
+
+  <!-- Google Fonts: Archivo (Display), Inter (UI/Body), JetBrains Mono (Tokens) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#0C0321',
+            dusk: '#150A30',
+            navy: '#11214F',
+            slatewall: '#2A4B8D',
+            lightcast: '#5E83C4',
+            windowglow: '#BBD2EC',
+            coral: '#D97E88',
+            halo: '#FFF0EB',
+            lavender: '#A3A0B8',
+            hairline: '#2A2142',
+          },
+          fontFamily: {
+            display: ['Archivo', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       REFLECTING ROOM — CORE DESIGN TOKENS
+       ===================================================================== */
+    :root {
+      /* Core Void / Canvas */
+      --rr-void-night: #0C0321;
+      --rr-deep-dusk: #150A30;
+
+      /* Room Blues */
+      --rr-shadow-navy: #11214F;
+      --rr-slate-wall: #2A4B8D;
+      --rr-light-cast-blue: #5E83C4;
+      --rr-window-glow: #BBD2EC;
+
+      /* Focal Accent */
+      --rr-introspective-coral: #D97E88;
+      --rr-halo-highlight: #FFF0EB;
+
+      /* Neutrals */
+      --rr-pure-white: #FFFFFF;
+      --rr-muted-lavender: #A3A0B8;
+      --rr-hairline-border: #2A2142;
+
+      /* Typography */
+      --rr-font-display: 'Archivo', sans-serif;
+      --rr-font-body: 'Inter', sans-serif;
+      --rr-font-mono: 'JetBrains Mono', monospace;
+
+      /* Texture & Glow */
+      --rr-grain-opacity: 0.055;
+      --rr-glow-moonlight: 0 0 42px rgba(187, 210, 236, 0.22);
+      --rr-glow-coral: 0 0 32px rgba(217, 126, 136, 0.28);
+    }
+
+    html, body {
+      background-color: var(--rr-void-night);
+      color: var(--rr-pure-white);
+      font-family: var(--rr-font-body);
+      overflow-x: hidden;
+    }
+
+    /* Fixed Global SVG Film Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+      opacity: var(--rr-grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: screen;
+    }
+
+    /* Poster Display Typography */
+    .poster-display {
+      font-family: var(--rr-font-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+    }
+
+    .poster-meta {
+      font-family: var(--rr-font-display);
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    /* Surface Effects */
+    .moonlight-glow {
+      box-shadow: var(--rr-glow-moonlight);
+    }
+
+    .coral-glow {
+      box-shadow: var(--rr-glow-coral);
+    }
+
+    .brutalist-grid {
+      background-image:
+        linear-gradient(to right, rgba(42, 33, 66, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(42, 33, 66, 0.55) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .iso-card {
+      transform: perspective(900px) rotateX(6deg) rotateY(-6deg);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .iso-card:hover {
+      transform: perspective(900px) rotateX(0deg) rotateY(0deg);
+      box-shadow: 0 24px 60px rgba(17, 33, 79, 0.65), 0 0 36px rgba(187, 210, 236, 0.16);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--rr-void-night);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--rr-hairline-border);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--rr-slate-wall);
+    }
+
+    /* Toast Animation */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-coral selection:text-void">
+
+  <!-- Global Film Grain / Noise Overlay -->
+  <div id="globalGrain" class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Copy-to-Clipboard Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 bg-white text-void px-4 py-2.5 rounded-lg shadow-2xl border border-windowglow/40 flex items-center gap-2.5 text-xs font-mono font-medium"
+  >
+    <span class="w-2 h-2 rounded-full bg-coral"></span>
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <!-- Sticky Minimalist Navigation -->
+  <header class="sticky top-0 z-40 bg-void/85 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-coral coral-glow"></span>
+        <span class="poster-meta text-sm sm:text-base tracking-tight text-white">REFLECTING ROOM</span>
+        <span class="hidden sm:inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-dusk border border-hairline text-lavender">DS v1.0</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-medium text-lavender">
+        <a href="#colors" class="hover:text-white transition-colors">Colors</a>
+        <a href="#typography" class="hover:text-white transition-colors">Typography</a>
+        <a href="#effects" class="hover:text-white transition-colors">Effects</a>
+        <a href="#components" class="hover:text-white transition-colors">Components</a>
+        <a href="#layout" class="hover:text-white transition-colors">Spacing &amp; Grid</a>
+        <a href="#export" class="hover:text-white transition-colors">Export</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="grainToggleBtn"
+          type="button"
+          class="font-mono text-[11px] px-3 py-1.5 rounded-md bg-dusk border border-hairline text-windowglow hover:border-lightcast transition-colors cursor-pointer"
+          title="Cycle global film grain intensity"
+        >
+          GRAIN: ON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- =====================================================================
+         1. HERO / COVER SECTION
+         ===================================================================== -->
+    <section class="pt-10 pb-16 sm:pt-14 sm:pb-24 border-b border-hairline">
+      <!-- Corner Metadata Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-10 sm:pb-14">
+        <div class="poster-meta text-xs sm:text-sm text-white">
+          <div>DESIGN SYSTEM v1.0 / 30 DECEMBER</div>
+          <div class="text-lavender font-mono text-[11px] tracking-normal mt-1">3PM–12AM • NOCTURNAL VISUAL LANGUAGE</div>
+        </div>
+        <div class="poster-meta text-xs sm:text-sm text-white sm:text-right">
+          <div>REFLECTING ROOM // SLASH X KOPILUVIUM</div>
+          <div class="text-lavender font-mono text-[11px] tracking-normal mt-1">PAMULANG, ID • EDITION 2026</div>
+        </div>
+      </div>
+
+      <!-- Main Hero Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Title & Manifesto -->
+        <div class="lg:col-span-7">
+          <h1 class="poster-display text-[3.4rem] sm:text-[5.2rem] xl:text-[6.8rem] text-white select-none">
+            REFLECTING<br />ROOM
+          </h1>
+
+          <div class="mt-8 sm:mt-10 max-w-xl border-l-2 border-coral pl-5">
+            <p class="poster-meta text-sm sm:text-base text-halo tracking-tight">
+              “BANYAK YANG SUDAH TERJADI — TAPI KAMU TETAP SAMPAI DI SINI.”
+            </p>
+            <p class="mt-3 text-sm sm:text-base text-lavender leading-relaxed">
+              An introspective, moody, grain-textured design system derived from the
+              <span class="text-white font-medium">SLASH// X KOPILUVIUM PAMULANG</span>
+              poster. Built on stark white geometric display typography floating over a deep midnight void-purple canvas, illuminated by cool room blues and a single focal coral silhouette.
+            </p>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#colors"
+              class="inline-flex items-center justify-center px-5 py-3 rounded-md bg-white text-void text-xs font-display font-extrabold uppercase tracking-wider hover:bg-halo transition-colors"
+            >
+              Explore Tokens
+            </a>
+            <a
+              href="#export"
+              class="inline-flex items-center justify-center px-5 py-3 rounded-md bg-transparent text-white border border-hairline text-xs font-display font-extrabold uppercase tracking-wider hover:border-lightcast hover:bg-dusk transition-colors"
+            >
+              Copy :root CSS
+            </a>
+          </div>
+        </div>
+
+        <!-- Decorative Isometric Grainy SVG Room -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-md rounded-2xl bg-dusk/60 border border-hairline p-4 sm:p-6 overflow-hidden moonlight-glow">
+            <!-- Subtle corner label -->
+            <div class="flex items-center justify-between text-[10px] font-mono text-lavender mb-2">
+              <span>FIG 01. ISOMETRIC_ROOM.SVG</span>
+              <span class="text-coral">● FOCAL</span>
+            </div>
+
+            <svg
+              viewBox="0 0 420 380"
+              class="w-full h-auto"
+              role="img"
+              aria-label="Isometric blue room illustration with glowing window, doorway light beam, and coral seated figure"
+            >
+              <defs>
+                <!-- Grainy texture filter for authentic poster risograph look -->
+                <filter id="posterGrain" x="-10%" y="-10%" width="120%" height="120%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="3" result="noise" />
+                  <feColorMatrix type="matrix" values="0 0 0 0 1   0 0 0 0 1   0 0 0 0 1  0 0 0 0.14 0" in="noise" result="coloredNoise" />
+                  <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="grain" />
+                  <feBlend mode="screen" in="SourceGraphic" in2="grain" />
+                </filter>
+
+                <linearGradient id="leftWallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2A4B8D" />
+                  <stop offset="100%" stop-color="#11214F" />
+                </linearGradient>
+
+                <linearGradient id="rightWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#355BA3" />
+                  <stop offset="100%" stop-color="#192F66" />
+                </linearGradient>
+
+                <linearGradient id="floorGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#0E1A3C" />
+                  <stop offset="100%" stop-color="#080B1F" />
+                </linearGradient>
+
+                <linearGradient id="doorBeamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#BBD2EC" stop-opacity="0.95" />
+                  <stop offset="65%" stop-color="#5E83C4" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#2A4B8D" stop-opacity="0.1" />
+                </linearGradient>
+
+                <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FFF0EB" stop-opacity="1" />
+                  <stop offset="55%" stop-color="#D97E88" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#D97E88" stop-opacity="0" />
+                </radialGradient>
+
+                <radialGradient id="roomFade" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#5E83C4" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#0C0321" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Ambient Blue Aura -->
+              <ellipse cx="210" cy="195" rx="190" ry="155" fill="url(#roomFade)" />
+
+              <g filter="url(#posterGrain)">
+                <!-- Isometric Floor -->
+                <polygon points="210,192 348,266 210,342 72,266" fill="url(#floorGrad)" />
+
+                <!-- Isometric Left Wall -->
+                <polygon points="72,118 210,44 210,192 72,266" fill="url(#leftWallGrad)" />
+
+                <!-- Isometric Right Wall -->
+                <polygon points="210,44 348,118 348,266 210,192" fill="url(#rightWallGrad)" />
+
+                <!-- Subtle Corner Seam -->
+                <line x1="210" y1="44" x2="210" y2="192" stroke="#5E83C4" stroke-opacity="0.35" stroke-width="1" />
+
+                <!-- Doorway on Left Wall casting vertical light -->
+                <polygon points="134,158 158,145 158,236 134,249" fill="url(#doorBeamGrad)" />
+                <!-- Door light spill on floor -->
+                <polygon points="134,249 158,236 196,262 162,279" fill="#5E83C4" fill-opacity="0.22" />
+
+                <!-- 4-Pane Glowing Window on Right Wall -->
+                <g transform="translate(0, 2)">
+                  <!-- Top-Left Pane -->
+                  <polygon points="256,112 276,123 276,149 256,138" fill="#BBD2EC" fill-opacity="0.92" />
+                  <!-- Top-Right Pane -->
+                  <polygon points="282,126 302,137 302,163 282,152" fill="#BBD2EC" fill-opacity="0.82" />
+                  <!-- Bottom-Left Pane -->
+                  <polygon points="256,145 276,156 276,182 256,171" fill="#9BBCE2" fill-opacity="0.85" />
+                  <!-- Bottom-Right Pane -->
+                  <polygon points="282,159 302,170 302,196 282,185" fill="#9BBCE2" fill-opacity="0.78" />
+                </g>
+
+                <!-- 4-Pane Window Light Cast onto Isometric Floor -->
+                <g fill="#5E83C4" fill-opacity="0.24">
+                  <polygon points="196,238 220,225 244,238 220,251" />
+                  <polygon points="225,254 249,241 273,254 249,267" />
+                  <polygon points="168,254 192,241 216,254 192,267" />
+                  <polygon points="197,270 221,257 245,270 221,283" />
+                </g>
+
+                <!-- Simple Isometric Chair Silhouette -->
+                <g fill="#7C98BF" fill-opacity="0.75">
+                  <path d="M196 196 L208 202 L208 238 L196 232 Z" />
+                  <path d="M206 230 L214 234 L214 256 L206 252 Z" />
+                </g>
+
+                <!-- Seated Coral / Salmon Introspective Figure -->
+                <g>
+                  <!-- Body / Torso / Legs -->
+                  <path
+                    d="M214,174 C221,174 226,181 226,191 L226,204 L240,222 L242,248 L249,254 C251,256 249,260 245,260 L234,260 C231,260 229,258 228,255 L224,233 L210,226 C203,222 200,213 200,204 L200,192 C200,181 206,174 214,174 Z"
+                    fill="#D97E88"
+                  />
+                  <!-- Head -->
+                  <circle cx="218" cy="166" r="10.5" fill="#D97E88" />
+                  <!-- Mind / Halo Highlight -->
+                  <circle cx="220" cy="164" r="14" fill="url(#haloGrad)" />
+                  <circle cx="220" cy="164" r="4.5" fill="#FFF0EB" />
+                </g>
+              </g>
+            </svg>
+
+            <!-- Bottom Poster Copy inside Figure -->
+            <div class="flex items-end justify-between text-[10px] poster-meta text-white/90 pt-2 border-t border-hairline/70">
+              <div>BANYAK<br />YANG SUDAH<br />TERJADI</div>
+              <div class="text-right">TAPI KAMU<br />TETAP SAMPAI<br />DI SINI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2. COLOR PALETTE
+         ===================================================================== -->
+    <section id="colors" class="py-16 sm:py-20 border-b border-hairline">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs text-coral uppercase tracking-widest">01 / Color System</span>
+          <h2 class="poster-display text-3xl sm:text-5xl text-white mt-2">Color Palette</h2>
+        </div>
+        <p class="text-sm text-lavender max-w-md">
+          Click any swatch card to copy its HEX token. Contrast ratios are calculated against Void Night (<span class="font-mono text-white">#0C0321</span>) unless noted.
+        </p>
+      </div>
+
+      <div id="colorPaletteContainer" class="space-y-10"></div>
+    </section>
+
+    <!-- =====================================================================
+         3. TYPOGRAPHY SCALE & LIVE TESTER
+         ===================================================================== -->
+    <section id="typography" class="py-16 sm:py-20 border-b border-hairline">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs text-coral uppercase tracking-widest">02 / Typography</span>
+          <h2 class="poster-display text-3xl sm:text-5xl text-white mt-2">Type Scale &amp; Rules</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+          <span class="px-2.5 py-1 rounded bg-dusk border border-hairline text-white">Display: Archivo</span>
+          <span class="px-2.5 py-1 rounded bg-dusk border border-hairline text-windowglow">UI/Body: Inter</span>
+          <span class="px-2.5 py-1 rounded bg-dusk border border-hairline text-lavender">Tokens: JetBrains Mono</span>
+        </div>
+      </div>
+
+      <!-- Specimen Table -->
+      <div class="rounded-xl border border-hairline bg-dusk/40 overflow-hidden mb-10">
+        <div class="divide-y divide-hairline">
+          <!-- Display XL -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-coral">Display XL</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">Archivo 900 • 64–108px • LH 0.88 • -0.05em</div>
+            </div>
+            <div class="lg:col-span-9 overflow-hidden">
+              <div class="poster-display text-4xl sm:text-6xl text-white truncate">REFLECTING ROOM</div>
+            </div>
+          </div>
+
+          <!-- Display LG -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-windowglow">Display LG</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">Archivo 800 • 40–52px • LH 0.94 • -0.04em</div>
+            </div>
+            <div class="lg:col-span-9">
+              <div class="font-display font-extrabold uppercase text-2xl sm:text-4xl leading-[0.94] tracking-[-0.04em] text-white">
+                NOCTURNAL SPACE &amp; SOUND
+              </div>
+            </div>
+          </div>
+
+          <!-- Heading -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-windowglow">Heading</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">Archivo 700 • 24–28px • LH 1.15 • -0.02em</div>
+            </div>
+            <div class="lg:col-span-9">
+              <div class="font-display font-bold text-xl sm:text-2xl leading-tight tracking-[-0.02em] text-white">
+                Evening Reflection Session
+              </div>
+            </div>
+          </div>
+
+          <!-- Subhead -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-windowglow">Subhead</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">Inter 500 • 18px • LH 1.4 • -0.01em</div>
+            </div>
+            <div class="lg:col-span-9">
+              <div class="font-sans font-medium text-lg leading-snug tracking-[-0.01em] text-halo">
+                Quiet corners, warm light, and music for the end of the year.
+              </div>
+            </div>
+          </div>
+
+          <!-- Meta / Corner Label -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-coral">Meta / Corner Label</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">Archivo 800 • 13–14px • LH 1.08 • -0.03em</div>
+            </div>
+            <div class="lg:col-span-9 flex flex-wrap gap-8">
+              <div class="poster-meta text-sm text-white">30 DECEMBER<br />3PM-12AM</div>
+              <div class="poster-meta text-sm text-white text-right">SLASH// X<br />KOPILUVIUM PAMULANG</div>
+            </div>
+          </div>
+
+          <!-- Body Copy -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-windowglow">Body Copy</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">Inter 400 • 15–16px • LH 1.65 • 0em</div>
+            </div>
+            <div class="lg:col-span-9">
+              <p class="font-sans text-sm sm:text-base text-lavender leading-relaxed max-w-2xl">
+                Banyak yang sudah terjadi sepanjang tahun ini. Ruang ini hadir sebagai tempat berhenti sejenak, merangkum semua perjalanan, dan menghargai dirimu sendiri yang tetap sampai di sini.
+              </p>
+            </div>
+          </div>
+
+          <!-- Caption -->
+          <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div class="lg:col-span-3">
+              <div class="font-mono text-xs text-windowglow">Caption / Token</div>
+              <div class="font-mono text-[11px] text-lavender mt-1">JetBrains Mono 400 • 12px • LH 1.4 • +0.02em</div>
+            </div>
+            <div class="lg:col-span-9">
+              <p class="font-mono text-xs text-lavender tracking-wide">
+                FIG 01. KOPILUVIUM PAMULANG — 6.3478° S, 106.7385° E
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Live Type Tester -->
+      <div class="rounded-xl border border-hairline bg-dusk p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <div>
+            <h3 class="font-display font-bold text-base text-white uppercase tracking-tight">Interactive Live Type Tester</h3>
+            <p class="text-xs text-lavender">Type custom copy and adjust poster-style size &amp; tracking in real time.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="toggleCaseBtn"
+              type="button"
+              class="font-mono text-[11px] px-3 py-1.5 rounded bg-void border border-hairline text-white hover:border-coral transition-colors cursor-pointer"
+            >
+              UPPERCASE: ON
+            </button>
+            <button
+              id="resetTypeBtn"
+              type="button"
+              class="font-mono text-[11px] px-3 py-1.5 rounded bg-void border border-hairline text-lavender hover:text-white transition-colors cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="md:col-span-1">
+            <label for="typeInput" class="block font-mono text-[11px] text-lavender mb-1.5">Custom Text</label>
+            <input
+              id="typeInput"
+              type="text"
+              value="TETAP SAMPAI DI SINI"
+              class="w-full px-3 py-2 rounded-md bg-void border border-hairline text-white text-sm focus:outline-none focus:border-coral transition-colors"
+            />
+          </div>
+          <div>
+            <label for="sizeSlider" class="flex justify-between font-mono text-[11px] text-lavender mb-1.5">
+              <span>Font Size</span>
+              <span id="sizeValue" class="text-white">56px</span>
+            </label>
+            <input id="sizeSlider" type="range" min="18" max="110" value="56" class="w-full accent-coral cursor-pointer" />
+          </div>
+          <div>
+            <label for="trackSlider" class="flex justify-between font-mono text-[11px] text-lavender mb-1.5">
+              <span>Letter Spacing</span>
+              <span id="trackValue" class="text-white">-0.05em</span>
+            </label>
+            <input id="trackSlider" type="range" min="-0.08" max="0.2" step="0.01" value="-0.05" class="w-full accent-coral cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-void border border-hairline p-6 sm:p-8 min-h-[140px] flex items-center overflow-hidden">
+          <div
+            id="liveTypePreview"
+            class="font-display font-black text-white uppercase break-words w-full"
+            style="font-size: 56px; letter-spacing: -0.05em; line-height: 0.9;"
+          >
+            TETAP SAMPAI DI SINI
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. TEXTURE, GLOW & SURFACE EFFECTS
+         ===================================================================== -->
+    <section id="effects" class="py-16 sm:py-20 border-b border-hairline">
+      <div class="mb-10">
+        <span class="font-mono text-xs text-coral uppercase tracking-widest">03 / Atmospherics</span>
+        <h2 class="poster-display text-3xl sm:text-5xl text-white mt-2">Texture, Glow &amp; Surfaces</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 1. Film Grain / Noise Overlay -->
+        <div class="rounded-xl border border-hairline bg-dusk/50 p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="h-32 rounded-lg bg-gradient-to-br from-navy via-slatewall/70 to-void relative overflow-hidden border border-hairline mb-4 flex items-center justify-center">
+              <div
+                class="absolute inset-0 opacity-25 mix-blend-screen pointer-events-none"
+                style="background-image: url(&quot;data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);"
+              ></div>
+              <span class="relative poster-meta text-sm text-white tracking-wide">SVG FILM GRAIN (0.055)</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Film Grain / Noise Overlay</h3>
+            <p class="text-xs text-lavender mt-1 leading-relaxed">
+              Recreates the risograph/airbrush texture of the poster walls using a lightweight inline SVG turbulence filter.
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-3 bg-void border border-hairline rounded-lg px-3.5 py-2.5">
+            <code class="font-mono text-[11px] text-windowglow truncate">mix-blend-mode: screen; opacity: 0.055;</code>
+            <button
+              type="button"
+              data-copy="background-image: url('data:image/svg+xml,...'); mix-blend-mode: screen; opacity: 0.055; pointer-events: none;"
+              class="copy-btn shrink-0 font-mono text-[10px] px-2.5 py-1 rounded bg-dusk border border-hairline text-white hover:border-coral transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Moonlight Glow Shadow -->
+        <div class="rounded-xl border border-hairline bg-dusk/50 p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="h-32 rounded-lg bg-void relative border border-hairline mb-4 flex items-center justify-center">
+              <div class="w-40 h-16 rounded-lg bg-navy/90 border border-windowglow/40 moonlight-glow flex items-center justify-center">
+                <span class="poster-meta text-xs text-windowglow">WINDOW GLOW</span>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Moonlight Glow Shadow</h3>
+            <p class="text-xs text-lavender mt-1 leading-relaxed">
+              Soft ambient drop shadow mimicking the cool light spilling from the four-pane window onto the dark room floor.
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-3 bg-void border border-hairline rounded-lg px-3.5 py-2.5">
+            <code class="font-mono text-[11px] text-windowglow truncate">box-shadow: 0 0 42px rgba(187, 210, 236, 0.22);</code>
+            <button
+              type="button"
+              data-copy="box-shadow: 0 0 42px rgba(187, 210, 236, 0.22);"
+              class="copy-btn shrink-0 font-mono text-[10px] px-2.5 py-1 rounded bg-dusk border border-hairline text-white hover:border-coral transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Isometric Elevation Card -->
+        <div class="rounded-xl border border-hairline bg-dusk/50 p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="h-32 rounded-lg bg-void border border-hairline mb-4 flex items-center justify-center overflow-hidden">
+              <div class="iso-card w-44 h-20 rounded-lg bg-gradient-to-br from-slatewall to-navy border border-lightcast/50 flex items-center justify-center cursor-pointer">
+                <span class="poster-meta text-xs text-white">HOVER TO FLATTEN</span>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Isometric Elevation Card</h3>
+            <p class="text-xs text-lavender mt-1 leading-relaxed">
+              Subtle 3D perspective tilt inspired by the poster's floating isometric room cutaway.
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-3 bg-void border border-hairline rounded-lg px-3.5 py-2.5">
+            <code class="font-mono text-[11px] text-windowglow truncate">transform: perspective(900px) rotateX(6deg) rotateY(-6deg);</code>
+            <button
+              type="button"
+              data-copy="transform: perspective(900px) rotateX(6deg) rotateY(-6deg);"
+              class="copy-btn shrink-0 font-mono text-[10px] px-2.5 py-1 rounded bg-dusk border border-hairline text-white hover:border-coral transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Hairline Brutalist Grid -->
+        <div class="rounded-xl border border-hairline bg-dusk/50 p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="h-32 rounded-lg bg-void brutalist-grid border border-hairline mb-4 flex items-center justify-center">
+              <span class="poster-meta text-xs px-3 py-1.5 bg-void/90 border border-hairline text-lavender">32px × 32px HAIRLINE GRID</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Hairline Brutalist Grid</h3>
+            <p class="text-xs text-lavender mt-1 leading-relaxed">
+              Low-contrast structural grid using <span class="font-mono text-white">#2A2142</span> for editorial alignment and section dividers.
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-3 bg-void border border-hairline rounded-lg px-3.5 py-2.5">
+            <code class="font-mono text-[11px] text-windowglow truncate">background-size: 32px 32px;</code>
+            <button
+              type="button"
+              data-copy="background-image: linear-gradient(to right, rgba(42, 33, 66, 0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(42, 33, 66, 0.55) 1px, transparent 1px); background-size: 32px 32px;"
+              class="copy-btn shrink-0 font-mono text-[10px] px-2.5 py-1 rounded bg-dusk border border-hairline text-white hover:border-coral transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. UI COMPONENTS
+         ===================================================================== -->
+    <section id="components" class="py-16 sm:py-20 border-b border-hairline">
+      <div class="mb-10">
+        <span class="font-mono text-xs text-coral uppercase tracking-widest">04 / Components</span>
+        <h2 class="poster-display text-3xl sm:text-5xl text-white mt-2">UI Components</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Buttons & Badges -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="rounded-xl border border-hairline bg-dusk/40 p-6">
+            <h3 class="font-mono text-xs text-lavender uppercase tracking-wider mb-4">Buttons</h3>
+            <div class="flex flex-wrap gap-3">
+              <button
+                type="button"
+                class="px-5 py-2.5 rounded-md bg-white text-void font-display font-extrabold text-xs uppercase tracking-wider hover:bg-halo transition-colors cursor-pointer"
+              >
+                Primary White
+              </button>
+              <button
+                type="button"
+                class="px-5 py-2.5 rounded-md bg-coral text-void font-display font-extrabold text-xs uppercase tracking-wider hover:brightness-110 coral-glow transition-all cursor-pointer"
+              >
+                Coral Accent
+              </button>
+              <button
+                type="button"
+                class="px-5 py-2.5 rounded-md bg-transparent text-white border border-hairline font-display font-extrabold text-xs uppercase tracking-wider hover:border-windowglow hover:bg-navy/40 transition-colors cursor-pointer"
+              >
+                Ghost Outline
+              </button>
+              <button
+                type="button"
+                disabled
+                class="px-5 py-2.5 rounded-md bg-hairline/40 text-lavender/50 border border-hairline font-display font-extrabold text-xs uppercase tracking-wider cursor-not-allowed"
+              >
+                Disabled
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-hairline bg-dusk/40 p-6">
+            <h3 class="font-mono text-xs text-lavender uppercase tracking-wider mb-4">Event / Meta Badges</h3>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="poster-meta text-[11px] px-3 py-1 rounded-full bg-white text-void">30 DECEMBER</span>
+              <span class="poster-meta text-[11px] px-3 py-1 rounded-full bg-navy border border-lightcast/50 text-windowglow">3PM–12AM</span>
+              <span class="poster-meta text-[11px] px-3 py-1 rounded-md bg-coral/15 border border-coral/50 text-coral">SLASH//</span>
+              <span class="poster-meta text-[11px] px-3 py-1 rounded-md bg-dusk border border-hairline text-white">PAMULANG</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-void border border-hairline text-lavender">KOPILUVIUM</span>
+            </div>
+          </div>
+
+          <!-- Form Elements -->
+          <div class="rounded-xl border border-hairline bg-dusk/40 p-6">
+            <h3 class="font-mono text-xs text-lavender uppercase tracking-wider mb-4">Nocturnal Form Elements</h3>
+            <form onsubmit="event.preventDefault(); showToast('RSVP demo submitted!');" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-mono text-[11px] text-lavender mb-1.5" for="demoName">Full Name</label>
+                  <input
+                    id="demoName"
+                    type="text"
+                    placeholder="e.g. Raka Pratama"
+                    class="w-full px-3.5 py-2.5 rounded-md bg-void border border-hairline text-sm text-white placeholder-lavender/40 focus:outline-none focus:border-windowglow transition-colors"
+                  />
+                </div>
+                <div>
+                  <label class="block font-mono text-[11px] text-lavender mb-1.5" for="demoEmail">Email Address</label>
+                  <input
+                    id="demoEmail"
+                    type="email"
+                    placeholder="you@domain.com"
+                    class="w-full px-3.5 py-2.5 rounded-md bg-void border border-hairline text-sm text-white placeholder-lavender/40 focus:outline-none focus:border-coral transition-colors"
+                  />
+                </div>
+              </div>
+              <div>
+                <label class="block font-mono text-[11px] text-lavender mb-1.5" for="demoNote">Reflection Note</label>
+                <textarea
+                  id="demoNote"
+                  rows="2"
+                  placeholder="Write one thing you're grateful for this year..."
+                  class="w-full px-3.5 py-2.5 rounded-md bg-void border border-hairline text-sm text-white placeholder-lavender/40 focus:outline-none focus:border-lightcast transition-colors resize-none"
+                ></textarea>
+              </div>
+              <button
+                type="submit"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-md bg-white text-void font-display font-extrabold text-xs uppercase tracking-wider hover:bg-halo transition-colors cursor-pointer"
+              >
+                Save Reflection
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sample Event Poster Card & Quote Callout Card -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Event Poster Card -->
+          <div class="rounded-2xl border border-hairline bg-gradient-to-b from-void to-navy/50 p-6 sm:p-7 moonlight-glow">
+            <div class="flex items-start justify-between text-[11px] poster-meta text-white mb-6">
+              <div>30 DECEMBER<br /><span class="text-lavender">3PM-12AM</span></div>
+              <div class="text-right">SLASH// X<br /><span class="text-windowglow">KOPILUVIUM PAMULANG</span></div>
+            </div>
+            <h3 class="poster-display text-3xl sm:text-4xl text-white mb-3">
+              REFLECTING<br />ROOM
+            </h3>
+            <p class="text-sm text-lavender leading-relaxed mb-6">
+              An intimate year-end gathering for slow coffee, ambient sets, and quiet reflection before the clock turns.
+            </p>
+            <div class="flex items-center justify-between pt-4 border-t border-hairline">
+              <div class="flex items-center gap-2 text-xs text-lavender font-mono">
+                <span class="w-2 h-2 rounded-full bg-coral"></span>
+                <span>Open Entry • Free</span>
+              </div>
+              <span class="poster-meta text-xs text-white">RSVP →</span>
+            </div>
+          </div>
+
+          <!-- Quote Callout Card -->
+          <div class="rounded-2xl border border-coral/35 bg-dusk p-6 sm:p-7 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-coral/15 blur-2xl pointer-events-none"></div>
+            <span class="font-mono text-[11px] text-coral uppercase tracking-widest">Quote Callout</span>
+            <blockquote class="mt-3 font-display font-extrabold text-2xl sm:text-3xl leading-[1.08] tracking-[-0.03em] text-white">
+              “Banyak yang sudah terjadi, tapi kamu tetap sampai di sini.”
+            </blockquote>
+            <p class="mt-4 text-xs font-mono text-lavender">
+              — REFLECTING ROOM MANIFESTO • 30 DEC
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. SPACING, GRID & POSTER LAYOUT ANATOMY
+         ===================================================================== -->
+    <section id="layout" class="py-16 sm:py-20 border-b border-hairline">
+      <div class="mb-10">
+        <span class="font-mono text-xs text-coral uppercase tracking-widest">05 / Layout &amp; Spacing</span>
+        <h2 class="poster-display text-3xl sm:text-5xl text-white mt-2">Spacing &amp; Grid Principles</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- 8px Base Spacing Scale -->
+        <div class="lg:col-span-7 rounded-xl border border-hairline bg-dusk/40 p-6">
+          <h3 class="font-mono text-xs text-lavender uppercase tracking-wider mb-5">8px Base Spacing Scale</h3>
+          <div id="spacingScale" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Poster Layout Anatomy Breakdown -->
+        <div class="lg:col-span-5 rounded-xl border border-hairline bg-dusk/40 p-6 flex flex-col">
+          <h3 class="font-mono text-xs text-lavender uppercase tracking-wider mb-4">Poster Layout Anatomy</h3>
+          <div class="flex-1 rounded-lg bg-void border border-hairline p-4 flex flex-col justify-between gap-4 min-h-[300px]">
+            <!-- Zone 1: Top Corners Meta -->
+            <div class="flex justify-between gap-2">
+              <div class="px-2 py-1 rounded border border-dashed border-windowglow/50 text-[10px] font-mono text-windowglow">
+                01. Top-Left Date
+              </div>
+              <div class="px-2 py-1 rounded border border-dashed border-windowglow/50 text-[10px] font-mono text-windowglow">
+                01. Top-Right Venue
+              </div>
+            </div>
+
+            <!-- Zone 2: Dominant Upper Headline -->
+            <div class="py-4 px-3 rounded border border-dashed border-white/50 text-center">
+              <div class="poster-display text-xl text-white">02. DOMINANT HEADLINE</div>
+              <div class="font-mono text-[10px] text-lavender mt-1">Tight tracking (-0.05em), flush-left or bold stack</div>
+            </div>
+
+            <!-- Zone 3: Central Isometric Focal Point -->
+            <div class="py-8 px-3 rounded border border-dashed border-coral/60 bg-coral/5 text-center">
+              <div class="font-mono text-xs text-coral">03. CENTRAL ISOMETRIC FOCAL POINT</div>
+              <div class="font-mono text-[10px] text-lavender mt-1">Blue room cutaway + single coral figure</div>
+            </div>
+
+            <!-- Zone 4: Bottom Corners Split Copy -->
+            <div class="flex justify-between gap-2">
+              <div class="px-2 py-1 rounded border border-dashed border-lavender/50 text-[10px] font-mono text-lavender">
+                04. Bottom-Left Hook
+              </div>
+              <div class="px-2 py-1 rounded border border-dashed border-lavender/50 text-[10px] font-mono text-lavender">
+                04. Bottom-Right Resolution
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. EXPORT / CSS CUSTOM PROPERTIES
+         ===================================================================== -->
+    <section id="export" class="py-16 sm:py-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs text-coral uppercase tracking-widest">06 / Export</span>
+          <h2 class="poster-display text-3xl sm:text-5xl text-white mt-2">CSS Custom Properties</h2>
+        </div>
+        <button
+          id="copyRootBtn"
+          type="button"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-white text-void font-display font-extrabold text-xs uppercase tracking-wider hover:bg-halo transition-colors cursor-pointer"
+        >
+          Copy Complete :root CSS
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-hairline bg-dusk overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-hairline flex items-center justify-between bg-void/60">
+          <span class="font-mono text-[11px] text-lavender">reflecting-room-tokens.css</span>
+          <span class="font-mono text-[10px] text-coral">v1.0.0</span>
+        </div>
+        <pre id="cssExportBlock" class="p-5 sm:p-6 overflow-x-auto font-mono text-xs leading-relaxed text-windowglow"><code>:root {
+  /* Core Void / Canvas */
+  --rr-void-night: #0C0321;
+  --rr-deep-dusk: #150A30;
+
+  /* Room Blues */
+  --rr-shadow-navy: #11214F;
+  --rr-slate-wall: #2A4B8D;
+  --rr-light-cast-blue: #5E83C4;
+  --rr-window-glow: #BBD2EC;
+
+  /* Focal Accent */
+  --rr-introspective-coral: #D97E88;
+  --rr-halo-highlight: #FFF0EB;
+
+  /* Neutrals */
+  --rr-pure-white: #FFFFFF;
+  --rr-muted-lavender: #A3A0B8;
+  --rr-hairline-border: #2A2142;
+
+  /* Typography */
+  --rr-font-display: 'Archivo', sans-serif;
+  --rr-font-body: 'Inter', sans-serif;
+  --rr-font-mono: 'JetBrains Mono', monospace;
+
+  /* Type Scale */
+  --rr-display-tracking: -0.05em;
+  --rr-display-leading: 0.88;
+
+  /* Spacing Scale (8px Base) */
+  --rr-space-1: 8px;
+  --rr-space-2: 16px;
+  --rr-space-3: 24px;
+  --rr-space-4: 32px;
+  --rr-space-6: 48px;
+  --rr-space-8: 64px;
+  --rr-space-12: 96px;
+
+  /* Texture & Glow */
+  --rr-grain-opacity: 0.055;
+  --rr-glow-moonlight: 0 0 42px rgba(187, 210, 236, 0.22);
+  --rr-glow-coral: 0 0 32px rgba(217, 126, 136, 0.28);
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-hairline bg-void">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="poster-meta text-xs text-white">
+        REFLECTING ROOM <span class="text-lavender">// DESIGN SYSTEM v1.0</span>
+      </div>
+      <div class="font-mono text-[11px] text-lavender">
+        Inspired by SLASH// X KOPILUVIUM PAMULANG • 30 DECEMBER (3PM–12AM)
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    // =========================================================================
+    // 1. Copy-to-Clipboard Utility (uses execCommand for iframe compatibility)
+    // =========================================================================
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function copyText(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || `Copied: ${text}`);
+      } catch (err) {
+        showToast('Press Ctrl+C to copy');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 2. Render Color Palette Swatches
+    // =========================================================================
+    const colorGroups = [
+      {
+        title: 'Core Void / Canvas',
+        colors: [
+          { name: 'Void Night', role: 'Primary Background', hex: '#0C0321', rgb: '12, 3, 33', contrast: '1.0:1 (Base)' },
+          { name: 'Deep Dusk', role: 'Elevated Surface', hex: '#150A30', rgb: '21, 10, 48', contrast: '1.1:1 vs Void' },
+        ],
+      },
+      {
+        title: 'Room Blues',
+        colors: [
+          { name: 'Shadow Navy', role: 'Dark Room Wall / Floor', hex: '#11214F', rgb: '17, 33, 79', contrast: '1.3:1 vs Void' },
+          { name: 'Slate Wall', role: 'Midtone Isometric Wall', hex: '#2A4B8D', rgb: '42, 75, 141', contrast: '2.5:1 vs Void' },
+          { name: 'Light Cast Blue', role: 'Light Beam / Floor Spill', hex: '#5E83C4', rgb: '94, 131, 196', contrast: '5.1:1 (AA)' },
+          { name: 'Window Glow', role: 'Glowing Panes / Accent', hex: '#BBD2EC', rgb: '187, 210, 236', contrast: '13.2:1 (AAA)' },
+        ],
+      },
+      {
+        title: 'Focal Accent',
+        colors: [
+          { name: 'Introspective Coral', role: 'Seated Figure / Primary Accent', hex: '#D97E88', rgb: '217, 126, 136', contrast: '6.8:1 (AA+)' },
+          { name: 'Halo Highlight', role: 'Head Glow / Warm Highlight', hex: '#FFF0EB', rgb: '255, 240, 235', contrast: '18.1:1 (AAA)' },
+        ],
+      },
+      {
+        title: 'Neutrals',
+        colors: [
+          { name: 'Pure White', role: 'Primary Typography', hex: '#FFFFFF', rgb: '255, 255, 255', contrast: '19.8:1 (AAA)' },
+          { name: 'Muted Lavender-Grey', role: 'Secondary / Body Text', hex: '#A3A0B8', rgb: '163, 160, 184', contrast: '7.9:1 (AAA)' },
+          { name: 'Hairline Border', role: 'Dividers & Card Frames', hex: '#2A2142', rgb: '42, 33, 66', contrast: '1.4:1 (UI)' },
+        ],
+      },
+    ];
+
+    const paletteContainer = document.getElementById('colorPaletteContainer');
+    colorGroups.forEach((group) => {
+      const section = document.createElement('div');
+      section.innerHTML = `
+        <h3 class="font-mono text-xs text-lavender uppercase tracking-wider mb-3">${group.title}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${group.colors
+            .map(
+              (c) => `
+            <button
+              type="button"
+              onclick="copyText('${c.hex}', 'Copied ${c.name} (${c.hex})')"
+              class="group text-left rounded-xl border border-hairline bg-dusk/50 overflow-hidden hover:border-windowglow/60 transition-all cursor-pointer"
+            >
+              <div class="h-24 w-full relative" style="background-color: ${c.hex};">
+                <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-2.5 right-2.5 font-mono text-[10px] px-2 py-0.5 rounded bg-void/85 text-white border border-hairline">
+                  Copy HEX
+                </span>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display font-bold text-sm text-white">${c.name}</span>
+                  <span class="font-mono text-xs text-windowglow">${c.hex}</span>
+                </div>
+                <div class="text-xs text-lavender mt-0.5">${c.role}</div>
+                <div class="mt-3 pt-2.5 border-t border-hairline/80 flex items-center justify-between font-mono text-[10px] text-lavender/90">
+                  <span>RGB ${c.rgb}</span>
+                  <span class="text-halo">${c.contrast}</span>
+                </div>
+              </div>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+      paletteContainer.appendChild(section);
+    });
+
+    // =========================================================================
+    // 3. Render 8px Base Spacing Scale
+    // =========================================================================
+    const spacingTokens = [
+      { token: '--rr-space-1', px: 8, rem: '0.5rem' },
+      { token: '--rr-space-2', px: 16, rem: '1rem' },
+      { token: '--rr-space-3', px: 24, rem: '1.5rem' },
+      { token: '--rr-space-4', px: 32, rem: '2rem' },
+      { token: '--rr-space-6', px: 48, rem: '3rem' },
+      { token: '--rr-space-8', px: 64, rem: '4rem' },
+      { token: '--rr-space-12', px: 96, rem: '6rem' },
+    ];
+
+    const spacingContainer = document.getElementById('spacingScale');
+    spacingTokens.forEach((s) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-4';
+      row.innerHTML = `
+        <div class="w-28 shrink-0 font-mono text-[11px] text-windowglow">${s.token}</div>
+        <div class="w-16 shrink-0 font-mono text-[11px] text-lavender">${s.px}px</div>
+        <div class="flex-1 flex items-center gap-3">
+          <div class="h-4 rounded bg-gradient-to-r from-slatewall to-coral/80 border border-windowglow/20" style="width: ${Math.min(s.px * 2.5, 100)}%;"></div>
+          <span class="hidden sm:inline font-mono text-[10px] text-lavender/70">${s.rem}</span>
+        </div>
+      `;
+      spacingContainer.appendChild(row);
+    });
+
+    // =========================================================================
+    // 4. Interactive Live Type Tester
+    // =========================================================================
+    const typeInput = document.getElementById('typeInput');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const trackSlider = document.getElementById('trackSlider');
+    const sizeValue = document.getElementById('sizeValue');
+    const trackValue = document.getElementById('trackValue');
+    const liveTypePreview = document.getElementById('liveTypePreview');
+    const toggleCaseBtn = document.getElementById('toggleCaseBtn');
+    const resetTypeBtn = document.getElementById('resetTypeBtn');
+    let isUppercase = true;
+
+    function updateTypePreview() {
+      liveTypePreview.textContent = typeInput.value || 'REFLECTING ROOM';
+      liveTypePreview.style.fontSize = `${sizeSlider.value}px`;
+      liveTypePreview.style.letterSpacing = `${trackSlider.value}em`;
+      liveTypePreview.style.textTransform = isUppercase ? 'uppercase' : 'none';
+      sizeValue.textContent = `${sizeSlider.value}px`;
+      trackValue.textContent = `${Number(trackSlider.value).toFixed(2)}em`;
+    }
+
+    typeInput.addEventListener('input', updateTypePreview);
+    sizeSlider.addEventListener('input', updateTypePreview);
+    trackSlider.addEventListener('input', updateTypePreview);
+
+    toggleCaseBtn.addEventListener('click', () => {
+      isUppercase = !isUppercase;
+      toggleCaseBtn.textContent = `UPPERCASE: ${isUppercase ? 'ON' : 'OFF'}`;
+      updateTypePreview();
+    });
+
+    resetTypeBtn.addEventListener('click', () => {
+      typeInput.value = 'TETAP SAMPAI DI SINI';
+      sizeSlider.value = 56;
+      trackSlider.value = -0.05;
+      isUppercase = true;
+      toggleCaseBtn.textContent = 'UPPERCASE: ON';
+      updateTypePreview();
+    });
+
+    // =========================================================================
+    // 5. Global Film Grain Toggle
+    // =========================================================================
+    const grainStates = [
+      { label: 'GRAIN: ON', opacity: '0.055' },
+      { label: 'GRAIN: HIGH', opacity: '0.13' },
+      { label: 'GRAIN: OFF', opacity: '0' },
+    ];
+    let grainIndex = 0;
+    const grainToggleBtn = document.getElementById('grainToggleBtn');
+    grainToggleBtn.addEventListener('click', () => {
+      grainIndex = (grainIndex + 1) % grainStates.length;
+      const state = grainStates[grainIndex];
+      document.documentElement.style.setProperty('--rr-grain-opacity', state.opacity);
+      grainToggleBtn.textContent = state.label;
+      showToast(`Film grain set to ${state.label.replace('GRAIN: ', '')}`);
+    });
+
+    // =========================================================================
+    // 6. Wire up Snippet Copy Buttons & Complete :root Copy
+    // =========================================================================
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        copyText(btn.getAttribute('data-copy'), 'CSS snippet copied!');
+      });
+    });
+
+    document.getElementById('copyRootBtn').addEventListener('click', () => {
+      const code = document.getElementById('cssExportBlock').innerText;
+      copyText(code, 'Complete :root CSS variables copied!');
+    });
+  </script>
+</body>
+</html>
