@@ -192,10 +192,12 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
   }, [index, go]);
 
   // menangkap panah keyboard
+  // mulai slide kamera: panah kiri dikunci; di slide kamera panah kanan juga dikunci
+  // (harus lanjut lewat alur rekam sendiri, gak boleh skip/balik)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') go(index + 1, 'forward');
-      if (e.key === 'ArrowLeft') go(index - 1, 'back');
+      if (e.key === 'ArrowRight' && index < CAMERA_INDEX) go(index + 1, 'forward');
+      if (e.key === 'ArrowLeft' && index < CAMERA_INDEX) go(index - 1, 'back');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -242,7 +244,7 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
           <TextSlide
             slide={current}
             direction={direction}
-            onBack={index > 0 ? () => go(index - 1, 'back') : undefined}
+            onBack={index > 0 && index < CAMERA_INDEX ? () => go(index - 1, 'back') : undefined}
             onForward={index < SLIDES.length - 1 ? () => go(index + 1, 'forward') : undefined}
             onRestart={() => go(0, 'back')}
           />
@@ -250,7 +252,6 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
           <CameraRecorder
             userId={userId}
             direction={direction}
-            onBack={() => go(index - 1, 'back')}
             onNext={() => go(index + 1, 'forward')}
             onRecordingChange={handleRecordingChange}
           />

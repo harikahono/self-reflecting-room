@@ -40,12 +40,12 @@ const inputClass =
 type Props = {
   userId: string;
   direction: Direction;
-  onBack: () => void;
   onNext: () => void;
   onRecordingChange: (recording: boolean) => void;
 };
 
-export default function CameraRecorder({ userId, direction, onBack, onNext, onRecordingChange }: Props) {
+// begitu masuk slide kamera, audiens wajib ikut sampai akhir (gak ada tombol kembali)
+export default function CameraRecorder({ userId, direction, onNext, onRecordingChange }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -375,12 +375,6 @@ export default function CameraRecorder({ userId, direction, onBack, onNext, onRe
         className="relative z-[1] animate-rise flex shrink-0 flex-wrap items-center justify-center gap-4"
         style={{ animationDelay: '700ms' }}
       >
-        {(phase === 'requesting' || phase === 'recording') && (
-          <button onClick={onBack} className={BTN_GHOST}>
-            Kembali
-          </button>
-        )}
-
         {phase === 'recording' && (
           <button onClick={stopRecording} className={BTN_PRIMARY}>
             Selesai
@@ -423,9 +417,6 @@ export default function CameraRecorder({ userId, direction, onBack, onNext, onRe
 
         {canRetryCamera && (
           <>
-            <button onClick={onBack} className={BTN_GHOST}>
-              Kembali
-            </button>
             <button onClick={() => setAttempt((n) => n + 1)} className={BTN_GHOST}>
               Coba Lagi
             </button>
