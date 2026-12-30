@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { AtSign } from 'lucide-react';
+import InstagramIcon from '@/components/InstagramIcon';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/slash.media.co.id/';
 
@@ -84,7 +84,7 @@ export default function Login({ onSignIn }: { onSignIn: (username: string, passw
           rel="noopener noreferrer"
           className="mt-8 flex items-center justify-center gap-2 font-sans text-[11px] tracking-[0.2em] text-ash transition-colors hover:text-bone"
         >
-          <AtSign size={13} aria-hidden />
+          <InstagramIcon size={13} />
           @slash.media.co.id
         </a>
       </form>

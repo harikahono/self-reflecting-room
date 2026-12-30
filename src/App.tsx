@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AtSign } from 'lucide-react';
 import AudioToggle from '@/components/AudioToggle';
+import InstagramIcon from '@/components/InstagramIcon';
 import PaperRelease from '@/components/PaperRelease';
 import BoxClose from '@/components/BoxClose';
 import CameraRecorder from '@/components/CameraRecorder';
@@ -181,7 +181,7 @@ function TextSlide({
             className="animate-rise mt-6 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-ash transition-colors hover:text-bone sm:mt-8"
             style={{ animationDelay: '800ms' }}
           >
-            <AtSign size={13} aria-hidden />
+            <InstagramIcon size={13} />
             {slide.credit.label}
           </a>
         )}
