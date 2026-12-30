@@ -4,6 +4,7 @@ import InstagramIcon from '@/components/InstagramIcon';
 import PaperRelease from '@/components/PaperRelease';
 import BoxClose from '@/components/BoxClose';
 import CameraRecorder from '@/components/CameraRecorder';
+import Intro from '@/components/Intro';
 import Login from '@/components/Login';
 import { useAmbientAudio } from '@/hooks/useAmbientAudio';
 import { useAuth } from '@/hooks/useAuth';
@@ -304,11 +305,15 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
 
 export default function App() {
   const { session, loading, signIn, signOut } = useAuth();
+  const [introDone, setIntroDone] = useState(false);
 
   if (loading) {
     return <div className="h-full w-full bg-obsidian" />;
   }
   if (!session) {
+    if (!introDone) {
+      return <Intro onDone={() => setIntroDone(true)} />;
+    }
     return <Login onSignIn={signIn} />;
   }
   return <Room userId={session.user.id} onSignOut={signOut} />;
