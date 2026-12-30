@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import Mirror from '@/components/Mirror';
 import AudioToggle from '@/components/AudioToggle';
 import PaperRelease from '@/components/PaperRelease';
 import BoxClose from '@/components/BoxClose';
+import CameraRecorder from '@/components/CameraRecorder';
+import Login from '@/components/Login';
 import { useAmbientAudio } from '@/hooks/useAmbientAudio';
+import { useAuth } from '@/hooks/useAuth';
 
 type Direction = 'forward' | 'back';
 
@@ -75,7 +77,7 @@ const SLIDES: Slide[] = [
   },
 ];
 
-// kamera: slide interactif, auto-play berhenti di sini
+// kamera: slide interaktif, auto-play berhenti di sini
 const CAMERA_INDEX = SLIDES.findIndex((s) => s.kind === 'camera');
 
 function contentClass(direction: Direction) {
@@ -167,56 +169,7 @@ function TextSlide({
   );
 }
 
-function CameraSlide({ direction, onBack, onNext }: { direction: Direction; onBack: () => void; onNext: () => void }) {
-  return (
-    <div
-      className={`relative flex h-full flex-col items-center justify-center gap-3 px-5 pb-5 pt-14 sm:gap-4 sm:px-8 sm:pb-7 sm:pt-16 ${contentClass(direction)}`}
-    >
-      <div className="pointer-events-none absolute left-1/2 top-[18%] h-[48vh] w-[48vh] -translate-x-1/2 rounded-full bg-[#ad9166]/[0.035] blur-[90px]" />
-      <div className="relative z-[1] w-full max-w-3xl shrink-0 text-center">
-        <h2
-          className="animate-rise font-serif text-xl font-light italic leading-snug text-bone sm:text-2xl"
-          style={{ animationDelay: '150ms' }}
-        >
-          Kamera
-        </h2>
-        <p
-          className="animate-rise mt-2 font-sans text-xs font-light leading-relaxed text-ash sm:text-sm"
-          style={{ animationDelay: '350ms' }}
-        >
-          Lihatlah kamera di hadapanmu.
-        </p>
-      </div>
-
-      <div
-        className="relative z-0 animate-rise flex min-h-0 w-full flex-1 items-center justify-center"
-        style={{ animationDelay: '500ms' }}
-      >
-        <Mirror />
-      </div>
-
-      <div
-        className="relative z-[1] animate-rise flex shrink-0 items-center justify-center gap-4"
-        style={{ animationDelay: '700ms' }}
-      >
-        <button
-          onClick={onBack}
-          className="rounded-full border border-bone/20 px-6 py-2.5 font-sans text-[11px] tracking-[0.15em] text-ash transition-all duration-300 hover:border-bone/50 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
-        >
-          Kembali
-        </button>
-        <button
-          onClick={onNext}
-          className="rounded-full bg-bone px-6 py-2.5 font-sans text-[11px] font-medium tracking-[0.15em] text-obsidian transition-all duration-300 hover:bg-white hover:shadow-[0_0_30px_-8px_rgba(232,229,223,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
-        >
-          Lanjut
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export default function App() {
+function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) {
   // deep-link: /#6 -> slide kamera, /#7 -> slide penutup
   const [index, setIndex] = useState(() => {
     const n = Number.parseInt(window.location.hash.slice(1), 10);
@@ -238,7 +191,7 @@ export default function App() {
     return () => clearTimeout(t);
   }, [index, go]);
 
-  // me-reset auto-play tiap pindah + menangkap panah keyboard
+  // menangkap panah keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') go(index + 1, 'forward');
@@ -247,6 +200,15 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [index, go]);
+
+  // mute musik ambience selama merekam biar gak ikut kerekam mic
+  const setAmbientMuted = audio.setMuted;
+  const handleRecordingChange = useCallback(
+    (recording: boolean) => {
+      setAmbientMuted(recording);
+    },
+    [setAmbientMuted]
+  );
 
   const current = SLIDES[index];
 
@@ -285,10 +247,12 @@ export default function App() {
             onRestart={() => go(0, 'back')}
           />
         ) : (
-          <CameraSlide
+          <CameraRecorder
+            userId={userId}
             direction={direction}
             onBack={() => go(index - 1, 'back')}
             onNext={() => go(index + 1, 'forward')}
+            onRecordingChange={handleRecordingChange}
           />
         )}
       </main>
@@ -299,6 +263,13 @@ export default function App() {
         </p>
       )}
 
+      <button
+        onClick={onSignOut}
+        className="fixed bottom-5 left-5 z-20 font-sans text-[10px] uppercase tracking-[0.25em] text-faint/70 transition-colors hover:text-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
+      >
+        Keluar
+      </button>
+
       {audio.status !== 'failed' && <AudioToggle muted={audio.muted} onToggle={audio.toggleMute} />}
 
       {/* hidden YouTube player that provides the ambient soundtrack */}
@@ -307,4 +278,16 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+export default function App() {
+  const { session, loading, signIn, signOut } = useAuth();
+
+  if (loading) {
+    return <div className="h-full w-full bg-obsidian" />;
+  }
+  if (!session) {
+    return <Login onSignIn={signIn} />;
+  }
+  return <Room userId={session.user.id} onSignOut={signOut} />;
 }

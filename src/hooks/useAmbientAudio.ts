@@ -109,21 +109,25 @@ export function useAmbientAudio() {
     };
   }, [status, playing, tryPlay]);
 
-  const toggleMute = useCallback(() => {
+  const setMutedState = useCallback((next: boolean) => {
+    setMuted(next);
     const player = playerRef.current;
     if (!player) return;
     try {
-      if (muted) {
+      if (next) {
+        player.mute();
+      } else {
         player.unMute();
         player.setVolume(VOLUME);
-      } else {
-        player.mute();
       }
-      setMuted(!muted);
     } catch {
       // player may not be interactive yet
     }
-  }, [muted]);
+  }, []);
 
-  return { status, playing, muted, toggleMute };
+  const toggleMute = useCallback(() => {
+    setMutedState(!muted);
+  }, [muted, setMutedState]);
+
+  return { status, playing, muted, toggleMute, setMuted: setMutedState };
 }
