@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AtSign } from 'lucide-react';
 import AudioToggle from '@/components/AudioToggle';
 import PaperRelease from '@/components/PaperRelease';
 import BoxClose from '@/components/BoxClose';
@@ -20,15 +21,22 @@ type Slide =
       body?: string;
       nav: 'next' | 'both' | 'final';
       anim?: 'paper' | 'box';
+      credit?: { label: string; href: string };
     }
   | { kind: 'camera' };
+
+const INSTAGRAM_CREDIT = {
+  label: '@slash.media.co.id',
+  href: 'https://www.instagram.com/slash.media.co.id/',
+};
 
 const SLIDES: Slide[] = [
   {
     kind: 'text',
-    label: 'creative 2025 2026',
+    label: 'SLASH// MEDIA PRESENT',
     title: "it's a Long Story at 2026",
     nav: 'next',
+    credit: INSTAGRAM_CREDIT,
   },
   {
     kind: 'text',
@@ -74,6 +82,7 @@ const SLIDES: Slide[] = [
     body: "Tutup, dan biarkan beberapa hal tetap menjadi bagian dari masa lalu.\n\nKita tidak tahu apa yang menanti di depan, tetapi semoga 2027 membawa lebih banyak hal baik untuk kita.\n\nSampai jumpa di akhir 2027. Semoga saat itu, kita bertemu dengan lebih banyak cerita menyenangkan untuk dibagikan.\n\nThank you for being here. Take care, and see you in the next chapter.",
     nav: 'final',
     anim: 'box',
+    credit: INSTAGRAM_CREDIT,
   },
 ];
 
@@ -164,6 +173,18 @@ function TextSlide({
             </button>
           )}
         </div>
+        {slide.credit && (
+          <a
+            href={slide.credit.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="animate-rise mt-6 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-ash transition-colors hover:text-bone sm:mt-8"
+            style={{ animationDelay: '800ms' }}
+          >
+            <AtSign size={13} aria-hidden />
+            {slide.credit.label}
+          </a>
+        )}
       </div>
     </div>
   );

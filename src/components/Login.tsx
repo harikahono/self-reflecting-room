@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { AtSign } from 'lucide-react';
+
+const INSTAGRAM_URL = 'https://www.instagram.com/slash.media.co.id/';
 
 export default function Login({ onSignIn }: { onSignIn: (username: string, password: string) => Promise<string | null> }) {
   const [username, setUsername] = useState('');
@@ -32,7 +35,7 @@ export default function Login({ onSignIn }: { onSignIn: (username: string, passw
       />
 
       <form onSubmit={handleSubmit} className="relative z-10 w-full max-w-sm">
-        <p className="font-sans text-xs uppercase tracking-[0.35em] text-faint">Self-Reflecting Room</p>
+        <p className="font-sans text-xs uppercase tracking-[0.35em] text-faint">SLASH// MEDIA PRESENT</p>
         <h1 className="mt-5 font-serif text-4xl font-light italic text-bone">Masuk dulu.</h1>
 
         <div className="mt-8 space-y-5">
@@ -74,6 +77,16 @@ export default function Login({ onSignIn }: { onSignIn: (username: string, passw
         >
           {submitting ? 'Membuka…' : 'Masuk'}
         </button>
+
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 flex items-center justify-center gap-2 font-sans text-[11px] tracking-[0.2em] text-ash transition-colors hover:text-bone"
+        >
+          <AtSign size={13} aria-hidden />
+          @slash.media.co.id
+        </a>
       </form>
     </div>
   );
