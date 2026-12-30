@@ -11,7 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 type Direction = 'forward' | 'back';
 
 // berapa lama satu slide narasi diam sebelum lanjut sendiri
-const AUTO_ADVANCE_MS = 8000;
+const AUTO_ADVANCE_MS = 20_000;
 
 type Slide =
   | {
