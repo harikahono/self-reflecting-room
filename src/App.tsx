@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import AudioToggle from '@/components/AudioToggle';
+import BackupFolderButton from '@/components/BackupFolderButton';
 import InstagramIcon from '@/components/InstagramIcon';
 import PaperRelease from '@/components/PaperRelease';
 import BoxClose from '@/components/BoxClose';
@@ -286,12 +287,15 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
         </p>
       )}
 
-      <button
-        onClick={onSignOut}
-        className="fixed bottom-5 left-5 z-20 font-sans text-[10px] uppercase tracking-[0.25em] text-faint/70 transition-colors hover:text-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
-      >
-        Keluar
-      </button>
+      <div className="fixed bottom-5 left-5 z-20 flex max-w-[60vw] flex-wrap items-center gap-x-4 gap-y-1">
+        <button
+          onClick={onSignOut}
+          className="font-sans text-[10px] uppercase tracking-[0.25em] text-faint/70 transition-colors hover:text-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone"
+        >
+          Keluar
+        </button>
+        <BackupFolderButton className="font-sans text-[10px] uppercase tracking-[0.25em] text-faint/70 transition-colors hover:text-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone" />
+      </div>
 
       {audio.status !== 'failed' && <AudioToggle muted={audio.muted} onToggle={audio.toggleMute} />}
 

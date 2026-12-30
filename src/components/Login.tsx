@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import InstagramIcon from '@/components/InstagramIcon';
+import BackupFolderButton from '@/components/BackupFolderButton';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/slash.media.co.id/';
 
@@ -87,6 +88,10 @@ export default function Login({ onSignIn }: { onSignIn: (username: string, passw
           <InstagramIcon size={13} />
           @slash.media.co.id
         </a>
+
+        <div className="mt-6 flex justify-center">
+          <BackupFolderButton className="font-sans text-[10px] uppercase tracking-[0.25em] text-faint/70 transition-colors hover:text-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bone" />
+        </div>
       </form>
     </div>
   );

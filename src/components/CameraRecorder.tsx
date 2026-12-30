@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { getReadyBackupDir, writeLocalBackup } from '@/lib/localBackup';
 
 const MAX_RECORD_MS = 90_000;
 
@@ -61,6 +62,7 @@ export default function CameraRecorder({ userId, direction, onNext, onRecordingC
   const [name, setName] = useState('');
   const [instagram, setInstagram] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [localBackup, setLocalBackup] = useState<'ok' | 'skip' | 'fail' | null>(null);
 
   useEffect(() => {
     onRecordingChangeRef.current = onRecordingChange;
@@ -75,6 +77,7 @@ export default function CameraRecorder({ userId, direction, onNext, onRecordingC
       setPhase('requesting');
       setElapsed(0);
       setErrorMsg('');
+      setLocalBackup(null);
       blobRef.current = null;
 
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -194,10 +197,12 @@ export default function CameraRecorder({ userId, direction, onNext, onRecordingC
       });
       if (uploadError) throw new Error(uploadError.message);
 
+      const cleanName = name.trim() || null;
+      const cleanIg = instagram.replace(/^@+/, '').trim() || null;
       const { error: dbError } = await supabase.from('recordings').insert({
         user_id: userId,
-        name: name.trim() || null,
-        instagram: instagram.replace(/^@+/, '').trim() || null,
+        name: cleanName,
+        instagram: cleanIg,
         video_path: path,
         duration_ms: durationRef.current,
       });
@@ -205,6 +210,25 @@ export default function CameraRecorder({ userId, direction, onNext, onRecordingC
         await supabase.storage.from('recordings').remove([path]);
         throw new Error(dbError.message);
       }
+
+      // backup lokal ke folder pilihan operator (opsional — cloud udah aman duluan)
+      try {
+        const dir = await getReadyBackupDir();
+        if (dir) {
+          await writeLocalBackup(dir, blob, ext, {
+            name: cleanName,
+            instagram: cleanIg,
+            durationMs: durationRef.current,
+            userId,
+          });
+          setLocalBackup('ok');
+        } else {
+          setLocalBackup('skip');
+        }
+      } catch {
+        setLocalBackup('fail');
+      }
+
       setPhase('saved');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal menyimpan rekaman.');
@@ -330,6 +354,14 @@ export default function CameraRecorder({ userId, direction, onNext, onRecordingC
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-8 text-center">
                   <p className="font-serif text-xl italic text-bone">Tersimpan.</p>
                   <p className="font-sans text-xs text-ash">Pesanmu buat 2027 udah aman.</p>
+                  {localBackup === 'ok' && (
+                    <p className="font-sans text-[10px] uppercase tracking-[0.25em] text-faint">+ backup lokal ✓</p>
+                  )}
+                  {localBackup === 'fail' && (
+                    <p className="font-sans text-[10px] uppercase tracking-[0.25em] text-faint">
+                      backup lokal gagal (cloud aman)
+                    </p>
+                  )}
                 </div>
               )}
 
