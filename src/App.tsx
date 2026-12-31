@@ -12,9 +12,6 @@ import { useAuth } from '@/hooks/useAuth';
 
 type Direction = 'forward' | 'back';
 
-// berapa lama satu slide narasi diam sebelum lanjut sendiri
-const AUTO_ADVANCE_MS = 20_000;
-
 type Slide =
   | {
       kind: 'text';
@@ -207,13 +204,6 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
     setIndex(next);
   }, []);
 
-  // auto-play: maju sendiri tiap narasi, berenti di slide kamera
-  useEffect(() => {
-    if (index >= CAMERA_INDEX) return;
-    const t = setTimeout(() => go(index + 1, 'forward'), AUTO_ADVANCE_MS);
-    return () => clearTimeout(t);
-  }, [index, go]);
-
   // menangkap panah keyboard
   // mulai slide kamera: panah kiri dikunci; di slide kamera panah kanan juga dikunci
   // (harus lanjut lewat alur rekam sendiri, gak boleh skip/balik)
@@ -289,7 +279,7 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
 
       {index < CAMERA_INDEX && (
         <p className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 font-sans text-[11px] tracking-[0.25em] text-faint/70 uppercase">
-          Slide bergerak sendiri &mdash; gunakan panah untuk berpindah
+          Gunakan panah untuk berpindah
         </p>
       )}
 
