@@ -133,5 +133,16 @@ export function useAmbientAudio() {
     setMutedState(!muted);
   }, [muted, setMutedState]);
 
-  return { status, playing, muted, toggleMute, setMuted: setMutedState };
+  const restart = useCallback(() => {
+    const player = playerRef.current;
+    if (!player) return;
+    try {
+      player.seekTo(0, true);
+      player.playVideo();
+    } catch {
+      // player may not be interactive yet
+    }
+  }, []);
+
+  return { status, playing, muted, toggleMute, setMuted: setMutedState, restart };
 }

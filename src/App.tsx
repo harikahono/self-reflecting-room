@@ -235,6 +235,12 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
     [setAmbientMuted]
   );
 
+  // pas masuk slide penutup: lagu balik ke awal (intro)
+  const restartAmbient = audio.restart;
+  useEffect(() => {
+    if (index === SLIDES.length - 1) restartAmbient();
+  }, [index, restartAmbient]);
+
   const current = SLIDES[index];
 
   return (
