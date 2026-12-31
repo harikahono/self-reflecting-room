@@ -226,13 +226,13 @@ function Room({ userId, onSignOut }: { userId: string; onSignOut: () => void }) 
     return () => window.removeEventListener('keydown', onKey);
   }, [index, go]);
 
-  // mute musik ambience selama merekam biar gak ikut kerekam mic
-  const setAmbientMuted = audio.setMuted;
+  // selama merekam: musik ambience tetap jalan tapi volumenya dikecilin (ducking)
+  const setAmbientDucked = audio.setDucked;
   const handleRecordingChange = useCallback(
     (recording: boolean) => {
-      setAmbientMuted(recording);
+      setAmbientDucked(recording);
     },
-    [setAmbientMuted]
+    [setAmbientDucked]
   );
 
   // pas masuk slide penutup: lagu balik ke awal (intro)

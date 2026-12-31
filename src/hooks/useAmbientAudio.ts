@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const VIDEO_ID = '_f1Wv9A1jpA';
 const VOLUME = 35;
+const DUCK_VOLUME = 12; // volume lagu pas lagi merekam (tetap kedengeran di mic)
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let apiPromise: Promise<any> | null = null;
@@ -37,13 +38,14 @@ export function useAmbientAudio() {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const mutedRef = useRef(false);
+  const duckedRef = useRef(false);
 
   const tryPlay = useCallback(() => {
     const player = playerRef.current;
     if (!player) return;
     try {
-      player.setVolume(VOLUME);
-      // kalau lagi di-mute (mis. lagi merekam), jangan sampai player yang belum ready muter dengan suara
+      player.setVolume(duckedRef.current ? DUCK_VOLUME : VOLUME);
+      // kalau lagi di-mute manual, jangan sampai player yang belum ready muter dengan suara
       if (mutedRef.current) player.mute();
       player.playVideo();
     } catch {
@@ -122,8 +124,20 @@ export function useAmbientAudio() {
         player.mute();
       } else {
         player.unMute();
-        player.setVolume(VOLUME);
+        player.setVolume(duckedRef.current ? DUCK_VOLUME : VOLUME);
       }
+    } catch {
+      // player may not be interactive yet
+    }
+  }, []);
+
+  // kecilin volume selama rekam (musik tetap masuk ke mic), balikin lagi setelah selesai
+  const setDucked = useCallback((on: boolean) => {
+    duckedRef.current = on;
+    const player = playerRef.current;
+    if (!player) return;
+    try {
+      player.setVolume(on ? DUCK_VOLUME : VOLUME);
     } catch {
       // player may not be interactive yet
     }
@@ -144,5 +158,5 @@ export function useAmbientAudio() {
     }
   }, []);
 
-  return { status, playing, muted, toggleMute, setMuted: setMutedState, restart };
+  return { status, playing, muted, toggleMute, setMuted: setMutedState, setDucked, restart };
 }
